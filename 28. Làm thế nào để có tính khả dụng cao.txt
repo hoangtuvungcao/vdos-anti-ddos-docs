@@ -1,0 +1,153 @@
+Tính khả dụng cao
+Để triển khai các hệ thống phản hồi High Availability bạn cần có nhiều Máy chủ vDDoS tại Front-end, chúng sẽ Chuyển đổi dự phòng IP dựa trên chuyển đổi dự phòng vDDoS.
+
+(pic: https://lh4.googleusercontent.com/-b3wcO-ChHzQ/WdhcQphOP1I/AAAAAAAABr8/WjJ1FwcPf6AotFM4xLah6uG7o9mqcw_aACLcBGAs/s1600/vDDoS-Proxy-Protection-High-Availability.png)
+
+
+Giả sử bạn có 2 Máy chủ vDDoS ở Giao diện người dùng và 3 địa chỉ IP:
+
+16.11.16.11 cho vDDOS tại máy chủ MASTER
+16.11.16.12 cho vDDOS tại máy chủ SLAVE
+16.11.16.100 là VIP (đại diện cho MASTER & SLAVE)
+
+
+1> Cài đặt vDDoS: (trên 2 server)
+
+MÁY CHỦ MASTER:
+wget https://files.voduy.com/vDDoS-Proxy-Protection/latest.sh ; chmod 700 latest.sh ; bash latest.sh
+ 1. MASTER
+ 2. SLAVE
+ 3. REMOVE ALL
+ 0. Exit
+________________________________________________________
+Enter your choice [1, 2, 3 or 0]: 1
+
+MÁY CHỦ SLAVE:
+wget https://files.voduy.com/vDDoS-Proxy-Protection/latest.sh ; chmod 700 latest.sh ; bash latest.sh
+ 1. MASTER
+ 2. SLAVE
+ 3. REMOVE ALL
+ 0. Exit
+________________________________________________________
+Enter your choice [1, 2, 3 or 0]: 2
+
+
+2> Cài Keepalived: (trên 2 server)
+
+MASTER SERVER:
+echo "net.ipv4.ip_nonlocal_bind = 1" >> /etc/sysctl.conf
+sysctl -p
+
+yum -y install keepalived
+mv /etc/keepalived/keepalived.conf /etc/keepalived/keepalived.conf.bak
+
+
+nano /etc/keepalived/keepalived.conf
+ 
+global_defs { 
+   notification_email { 
+        admin@your-domain.com
+   } 
+   notification_email_from admin@your-domain.com
+   smtp_server 127.0.0.1
+   smtp_connect_timeout 30 
+} 
+ 
+vrrp_script chk_curl { 
+    script "/usr/bin/curl http://16.11.16.11"
+    interval 2 
+    weight -4 
+    timeout 5 
+    fall 2 
+    rise 2 
+}
+ 
+vrrp_instance VI_1 { 
+    state MASTER 
+    interface eno16777736
+    virtual_router_id 51 
+    priority 101 
+    advert_int 1 
+    authentication { 
+        auth_type PASS 
+        auth_pass 123456
+    } 
+    virtual_ipaddress { 
+        16.11.16.100/24 dev eno16777736
+    } 
+    track_script { 
+        chk_curl 
+    } 
+} 
+
+service keepalived start
+chkconfig keepalived on
+
+
+
+
+
+SLAVE SERVER:
+
+echo "net.ipv4.ip_nonlocal_bind = 1" >> /etc/sysctl.conf
+sysctl -p
+
+yum -y install keepalived
+mv /etc/keepalived/keepalived.conf /etc/keepalived/keepalived.conf.bak
+
+
+nano /etc/keepalived/keepalived.conf
+ 
+global_defs { 
+   notification_email { 
+        admin@your-domain.com
+   } 
+   notification_email_from admin@your-domain.com
+   smtp_server 127.0.0.1
+   smtp_connect_timeout 30 
+} 
+ 
+vrrp_script chk_curl { 
+    script "/usr/bin/curl http://16.11.16.12"
+    interval 2 
+    weight -4 
+    timeout 5 
+    fall 2 
+    rise 2 
+}
+ 
+vrrp_instance VI_1 { 
+    state SLAVE
+    interface eno16777736
+    virtual_router_id 51 
+    priority 101 
+    advert_int 1 
+    authentication { 
+        auth_type PASS 
+        auth_pass 123456
+    } 
+    virtual_ipaddress { 
+        16.11.16.100/24 dev eno16777736
+    } 
+    track_script { 
+        chk_curl 
+    } 
+} 
+
+service keepalived start
+chkconfig keepalived on
+
+
+
+Giải thích:
+
+eno16777736: cổng mạng của vDDoS Server (eth0, eth1…)
+16.11.16.100: địa chỉ mạng ảo của VIP
+ưu tiên 101: ưu tiên cao hơn
+
+
+3> Kiểm tra chuyển đổi dự phòng:
+
+
+Bắt đầu vDDoS trên MÁY CHỦ PHỤ & Dừng vDDoS trên MÁY CHỦ CHÍNH và kiểm tra http://your-domain.com (16.11.16.100)
+Bắt đầu vDDoS trên MÁY CHỦ CHÍNH & Dừng vDDoS trên MÁY CHỦ PHỤ và kiểm tra http://your-domain.com (16.11.16.100)

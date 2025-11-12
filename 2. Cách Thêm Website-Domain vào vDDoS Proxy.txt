@@ -1,0 +1,245 @@
+2. Cách thêm Website/Tên miền vào vDDoS Proxy
+
+A> Thêm Hướng dẫn Trang web/Tên miền bằng "website.conf"
+
+nano /vddos/conf.d/website.conf
+
+# Website       Listen               Backend                  Cache Security SSL-Prikey   SSL-CRTkey
+default         http://0.0.0.0:80    http://127.0.0.1:8080    no    200      no           no
+default         https://0.0.0.0:443  https://127.0.0.1:8443   no    200      /vddos/ssl/your-domain.org.pri /vddos/ssl/your-domain.org.crt
+
+
+B> Add Website/Domain Auto bằng "vddos-add"
+
+a> Get SSL Auto (Domain phải trỏ về ip của vddos server)
+
+# Chỉnh sửa cài đặt mặc định cho "vddos-add"
+
+nano /vddos/auto-add/setting.conf
+SSL				auto
+DNS_sleep 		66
+DNS_alias_mode	no
+Cache			no
+Security		no
+HTTP_Listen		http://0.0.0.0:80
+HTTPS_Listen	https://0.0.0.0:443
+HTTP_Backend	http://204.79.197.200:80
+HTTPS_Backend	https://204.79.197.200:443
+
+
+SSL is:				auto
+
+
+Và bây giờ bạn có thể thêm tên miền của mình:
+vddos-add your-domain.org
+
+Nếu bạn muốn kiểm tra nhật ký:
+tail -f /vddos/auto-add/log.txt
+
+/root/.acme.sh/your-domain.org_ecc/your-domain.org.key (Private Key - this file is /letsencrypt/your-domain.org.pri - /vddos/ssl/your-domain.org.pri)
+/root/.acme.sh/your-domain.org_ecc/fullchain.cer (Public Key - this file is /letsencrypt/your-domain.org.crt - /vddos/ssl/your-domain.org.crt)
+
+
+"vddos-add" chỉ tạo cấu hình, bạn cần khởi động lại hoặc tải lại:
+
+vddos restart
+OR:
+vddos reload
+
+OR:
+
+BƯỚC 1. Trỏ địa chỉ IP tên miền của bạn tới máy chủ lưu trữ trước khi thêm tên miền vào bảng lưu trữ (Trỏ tên miền của bạn bao gồm cả non-www hoặc www)
+BƯỚC 2. Thêm tên miền đó vào bảng lưu trữ
+BƯỚC 3. đợi 15 hoặc 25 phút để vddos nhận ra tên miền mới được thêm vào, đây là ý nghĩa của crontab:
+echo '*/25  *  *  *  * root /usr/bin/vddos-autoadd panel vestacp apache' >> /etc/crontab
+BƯỚC 4. Nếu không muốn đợi, bạn có thể chạy lệnh trên:
+/usr/bin/vddos-autoadd panel vestacp apache
+(Tôi cho rằng chúng tôi đang sử dụng vestacp và apache)
+
+Nếu bạn không tuân thủ điều đó, vddos sẽ không thể lấy chứng chỉ ssl Let's Encrypt cho tên miền của bạn (kể cả không phải www hoặc www cần trỏ IP đến máy chủ). vddos sẽ tạo chứng chỉ tự ký
+
+Nếu bạn fail và muốn vddos thử hỏi ssl let's Encrypt lại thử lệnh:
+/usr/bin/vddos-autoadd ssl-again
+
+Nếu vẫn còn lỗi, vui lòng xóa tên miền của bạn khỏi tệp "website.conf"; xóa miền danh sách trong /vddos/auto-add/panel; xóa chứng chỉ tự ký trong /vddos/ssl và lặp lại các bước ở trên, bước 1 & 4. (Không cần lặp lại bước 2-3)
+
+
+b> Nhận SSL bằng API (Phải khai báo thông tin User/Pass API của Nhà cung cấp DNS của bạn)
+
+1. "vddos-add" + tích hợp với DNS API acme.sh + hỗ trợ tên miền ký tự đại diện (domain.com và *.domain.com)
+
+# Ví dụ: Chỉnh sửa API của cloudflare:
+echo 'CF_Key="4e553b0248c7ea96ce883eexxxxxxxx"' >> /root/.acme.sh/account.conf
+echo 'CF_Email="your-mail@mail.com"' >> /root/.acme.sh/account.conf
+
+
+# Thêm miền bằng lệnh "vddos-add":
+
+Giải pháp 1:
+# Chỉnh sửa cài đặt mặc định cho "vddos-add"
+nano /vddos/auto-add/setting.conf
+# Cài đặt mặc định cho lệnh vddos-add:
+
+SSL				dns_cf
+DNS_sleep 		66
+DNS_alias_mode	no
+Cache			no
+Security		no
+HTTP_Listen		http://0.0.0.0:80
+HTTPS_Listen	https://0.0.0.0:443
+HTTP_Backend	http://204.79.197.200:80
+HTTPS_Backend	https://204.79.197.200:443
+
+Và chạy:
+vddos-add your-domain.org
+
+
+HOẶC Giải pháp 2:
+Chạy một lệnh dài:
+vddos-add Website="your-domain.org" Cache="no" Security="no" HTTP_Listen="http://0.0.0.0:80" HTTPS_Listen="https://0.0.0.0:443" HTTP_Backend="http://1.1.1.14:80" HTTPS_Backend="https://1.1.1.14:443"
+
+
+"vddos-add" sẽ tự động gọi acme.sh (API của cloudflare) lấy SSL từ Let's Encrypt và tự động thêm chúng vào website.conf
+(Chúng bao gồm your-domain.org và *.your-domain.org)
+
+Nếu bạn muốn kiểm tra nhật ký:
+tail -f /vddos/auto-add/log.txt
+
+[root@localhost ~]# tail -f /vddos/auto-add/log.txt
+[Fri Mar 18 13:43:19 +07 2022] Multi domain='DNS:your-domain.org,DNS:*.your-domain.org'
+[Fri Mar 18 13:43:19 +07 2022] Getting domain auth token for each domain
+[Fri Mar 18 13:43:22 +07 2022] Getting webroot for domain='your-domain.org'
+[Fri Mar 18 13:43:22 +07 2022] Getting webroot for domain='*.your-domain.org'
+[Fri Mar 18 13:43:22 +07 2022] Adding txt value: ozh75sZv_lZ4pv4btgQNETwBeKNfkJy-YERN1AZskqE for domain:  _acme-challenge.your-domain.org
+[Fri Mar 18 13:43:25 +07 2022] Adding record
+[Fri Mar 18 13:43:26 +07 2022] Added, OK
+[Fri Mar 18 13:43:26 +07 2022] The txt record is added: Success.
+[Fri Mar 18 13:43:26 +07 2022] Adding txt value: OMmp21Nvtg2lL9biPRtJLqRwOiAbbZFqdaasExA3fwA for domain:  _acme-challenge.your-domain.org
+[Fri Mar 18 13:43:28 +07 2022] Adding record
+[Fri Mar 18 13:43:30 +07 2022] Added, OK
+[Fri Mar 18 13:43:30 +07 2022] The txt record is added: Success.
+[Fri Mar 18 13:43:30 +07 2022] Sleep 66 seconds for the txt records to take effect
+[Fri Mar 18 13:44:36 +07 2022] Verifying: your-domain.org
+[Fri Mar 18 13:44:37 +07 2022] Pending, The CA is processing your order, please just wait. (1/30)
+[Fri Mar 18 13:44:40 +07 2022] Success
+[Fri Mar 18 13:44:40 +07 2022] Verifying: *.your-domain.org
+[Fri Mar 18 13:44:42 +07 2022] Pending, The CA is processing your order, please just wait. (1/30)
+[Fri Mar 18 13:44:45 +07 2022] Success
+[Fri Mar 18 13:44:45 +07 2022] Removing DNS records.
+[Fri Mar 18 13:44:45 +07 2022] Removing txt: ozh75sZv_lZ4pv4btgQNETwBeKNfkJy-YERN1AZskqE for domain: _acme-challenge.your-domain.org
+[Fri Mar 18 13:44:48 +07 2022] Removed: Success
+[Fri Mar 18 13:44:48 +07 2022] Removing txt: OMmp21Nvtg2lL9biPRtJLqRwOiAbbZFqdaasExA3fwA for domain: _acme-challenge.your-domain.org
+[Fri Mar 18 13:44:51 +07 2022] Removed: Success
+[Fri Mar 18 13:44:51 +07 2022] Verify finished, start to sign.
+[Fri Mar 18 13:44:51 +07 2022] Lets finalize the order.
+[Fri Mar 18 13:44:51 +07 2022] Le_OrderFinalize='https://acme-v02.api.letsencrypt.org/acme/finalize/456680520/72451989400'
+[Fri Mar 18 13:44:53 +07 2022] Downloading cert.
+[Fri Mar 18 13:44:53 +07 2022] Le_LinkCert='https://acme-v02.api.letsencrypt.org/acme/cert/03936c87e2090af1097087931341fa47f68c'
+[Fri Mar 18 13:44:54 +07 2022] Cert success.
+-----BEGIN CERTIFICATE-----
+MIIEgDCCA2igAwIBAgISA5Nsh+IJCvEJcIeTE0H6R/aMMA0GCSqGSIb3DQEBCwUA
+MDIxCzAJBgNVBAYTAlVTMRYwFAYDVQQKEw1MZXQncyBFbmNyeXB0MQswCQYDVQQD
+EwJSMzAeFw0yMjAzMTgwNTQ0NThaFw0yMjA2MTYwNTQ0NTdaMCExHzAdBgNVBAMT
+FnRlc3QxMDIudGVzdC52b2R1eS5jb20wWTATBgcqhkjOPQIBBggqhkjOPQMBBwNC
+AAQPO6gPsUj7kT3LAwlytPtv2ZlAAvClMsIf4VsuF9/1G987ypg7VF3GK13Mzfk4
+CkdnLcNz9itr4A66MS2Ak4Nfo4ICajCCAmYwDgYDVR0PAQH/BAQDAgeAMB0GA1Ud
+JQQWMBQGCCsGAQUFBwMBBggrBgEFBQcDAjAMBgNVHRMBAf8EAjAAMB0GA1UdDgQW
+BBSCZXyfVJwW4p/MIqOLjCOkhxKjfTAfBgNVHSMEGDAWgBQULrMXt1hWy65QCUDm
+H6+dixTCxjBVBggrBgEFBQcBAQRJMEcwIQYIKwYBBQUHMAGGFWh0dHA6Ly9yMy5v
+LmxlbmNyLm9yZzAiBggrBgEFBQcwAoYWaHR0cDovL3IzLmkubGVuY3Iub3JnLzA7
+BgNVHREENDAyghgqLnRlc3QxMDIudGVzdC52b2R1eS5jb22CFnRlc3QxMDIudGVz
+dC52b2R1eS5jb20wTAYDVR0gBEUwQzAIBgZngQwBAgEwNwYLKwYBBAGC3xMBAQEw
+KDAmBggrBgEFBQcCARYaaHR0cDovL2Nwcy5sZXRzZW5jcnlwdC5vcmcwggEDBgor
+BgEEAdZ5AgQCBIH0BIHxAO8AdgApeb7wnjk5IfBWc59jpXflvld9nGAK+PlNXSZc
+JV3HhAAAAX+bxa5tAAAEAwBHMEUCIQD2loWE7trea4EjQ5z80y+3XpCJmcuHjHC3
+4iD5QY0v8gIgQUfNurmTX+AMAYrtKkHxGjwHSRfYR0XRBifFkNpXbgcAdQBvU3as
+MfAxGdiZAKRRFf93FRwR2QLBACkGjbIImjfZEwAAAX+bxa8PAAAEAwBGMEQCIA5O
+FYx3ns1Hu8I4ohkewrmNjhT+ccoC2sYBbVs2HV4BAiB05JE0YZJkUWZvCuxpvjCC
+TSqRyCrHt3yt/neCjrdw9DANBgkqhkiG9w0BAQsFAAOCAQEAZ0G3914HFehh0kfz
+1EBaZ0zyvOZNY4r23ipEklWc9t0evO4ERoNV1CjAEdtEmYZDgL9rJcJQlpbhbmE+
+LzaGn8e/w89F6AtmzK1W47WkHQcqKCC28K1ShfV5zq9RzfSkexGrAYMM4gmM6kXb
+VGGofGEf9bbq6ToTkWSuDynu3ozyfxgY89oN+wi3LS+mTJQZmTxW+t5ZZZ1Ly8bH
+iB5K7PUlMeEadn3qo5OFdYbyy4V14pv/NjTaKVJuQ/mjY9nbtG9H0MuqAwgSVv/Z
+6IKEDXZUXetxBdovksJQ0suut0LZ5WjCqaf3pZBNiZBJ5YIHs/l7357emcEkI3sU
+Af8TRw==
+-----END CERTIFICATE-----
+[Fri Mar 18 13:44:54 +07 2022] Your cert is in: /root/.acme.sh/your-domain.org_ecc/your-domain.org.cer
+[Fri Mar 18 13:44:54 +07 2022] Your cert key is in: /root/.acme.sh/your-domain.org_ecc/your-domain.org.key
+[Fri Mar 18 13:44:54 +07 2022] The intermediate CA cert is in: /root/.acme.sh/your-domain.org_ecc/ca.cer
+[Fri Mar 18 13:44:54 +07 2022] And the full chain certs is there: /root/.acme.sh/your-domain.org_ecc/fullchain.cer
+[Fri Mar 18 13:44:54 +07 2022] Installing key to: /letsencrypt/your-domain.org.pri
+[Fri Mar 18 13:44:54 +07 2022] Installing full chain to: /letsencrypt/your-domain.org.crt
++ New-Success: your-domain.org auto add to /vddos/conf.d/website.conf ===> Done!
+
+/root/.acme.sh/your-domain.org_ecc/your-domain.org.key (Private Key - this file is /letsencrypt/your-domain.org.pri - /vddos/ssl/your-domain.org.pri)
+/root/.acme.sh/your-domain.org_ecc/fullchain.cer (Public Key - this file is /letsencrypt/your-domain.org.crt - /vddos/ssl/your-domain.org.crt)
+
+"vddos-add" chỉ tạo cấu hình, bạn cần khởi động lại hoặc tải lại:
+
+vddos restart
+OR:
+vddos reload
+
+
+2. "vddos-add" + tích hợp với API chế độ Bí danh DNS acme.sh + hỗ trợ tên miền ký tự đại diện (domain.com và *.domain.com)
+
+(Ví dụ: công ty đăng ký tên miền "your-domain.org" của bạn không cung cấp API, nhưng bạn có một tên miền khác "le.voduy.com" cung cấp API, bạn có thể sử dụng API Alias DNS)
+# Ví dụ: Chỉnh sửa API của dns.he.net "le.voduy.com":
+echo 'HE_Username="yourusername"' >> /root/.acme.sh/account.conf
+echo 'HE_Password="yourpassxxxx"' >> /root/.acme.sh/account.conf
+
+Tài liệu khác: https://github.com/acmesh-official/acme.sh/wiki/DNS-alias-mode
+
+Set for your domain "your-domain.org":
+_acme-challenge.your-domain.org	IN	CNAME	_acme-challenge.le.voduy.com.
+
+
+# Thêm miền bằng lệnh "vddos-add":
+
+Giải pháp 1:
+# Chỉnh sửa cài đặt mặc định cho "vddos-add"
+nano /vddos/auto-add/setting.conf
+# Default Setting for vddos-add command:
+
+SSL				dns_he
+DNS_sleep 		66
+DNS_alias_mode	le.voduy.com
+Cache			no
+Security		no
+HTTP_Listen		http://0.0.0.0:80
+HTTPS_Listen	https://0.0.0.0:443
+HTTP_Backend	http://204.79.197.200:80
+HTTPS_Backend	https://204.79.197.200:443
+
+And run:
+vddos-add your-domain.org
+
+
+HOẶC Giải pháp 2:
+Chạy một lệnh dài:
+vddos-add Website="your-domain.org" Cache="no" Security="no" HTTP_Listen="http://0.0.0.0:80" HTTPS_Listen="https://0.0.0.0:443" HTTP_Backend="http://1.1.1.14:80" HTTPS_Backend="https://1.1.1.14:443"
+
+
+"vddos-add" sẽ tự động gọi acme.sh (API bí danh của dns.he.net) nhận SSL từ Let's Encrypt và tự động thêm chúng vào website.conf
+(Chúng bao gồm your-domain.org và *.your-domain.org)
+
+Nếu bạn muốn kiểm tra nhật ký:
+tail -f /vddos/auto-add/log.txt
+
+
+"vddos-add" chỉ tạo cấu hình, bạn cần khởi động lại hoặc tải lại:
+
+vddos restart
+OR:
+vddos reload
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,40 @@
+Giới hạn kết nối trên mỗi IP
+Để tùy chỉnh giới hạn kết nối từ một IP, vui lòng chỉnh sửa tệp limit-conn.conf.
+
+1. Chỉnh sửa giới hạn-conn.conf:
+
+nano /vddos/conf.d/limit-conn.conf
+ 
+# Limit conn
+limit_conn_zone $binary_remote_addr zone=perip:10m;
+limit_conn perip 10;
+limit_conn_status 444;
+limit_req_zone $binary_remote_addr zone=dyn:10m rate=10r/s;
+limit_req zone=dyn burst=10;
+limit_req_status 444;
+
+
+2. Restart vDDoS
+
+vddos restart
+
+
+
+OR:
+
+Giới hạn kết nối trên mỗi IP chỉ dành cho MỘT trang web/Tên miền:
+
+nano /vddos/conf.d/domain/your-domain.com/limit-conn.conf
+
+limit_conn perip 50;
+limit_conn_status 444;
+limit_req zone=dyn burst=50;
+limit_req_status 444;
+
+->
+
+limit_conn perip 150;
+limit_conn_status 444;
+limit_req zone=dyn burst=150;
+limit_req_status 444;
+

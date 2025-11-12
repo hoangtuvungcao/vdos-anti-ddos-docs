@@ -1,0 +1,39 @@
+8. Cách thêm Chứng chỉ tin cậy (xác minh 1 chiều và 2 chiều)
+
+Ví dụ bạn muốn backend và vddos proxy giao tiếp với nhau thông qua bảo mật ssl tuyệt đối, bảo vệ kết nối giữa vddos và backend. Chúng ta sẽ sử dụng ssl được tạo bởi vddos và thêm nó vào backend (apache, nginx, litespeed...) sau đó kích hoạt yêu cầu kiểm tra ssl trên backend
+
+Kích hoạt chứng chỉ đáng tin cậy:
+nano /vddos/conf.d/domain/your-domain.com/ssl-trusted.conf
+ proxy_ssl_name "vDDoS-Trusted";
+ proxy_ssl_certificate /vddos/ssl/trust/your-domain.com/vddos-server.crt;
+ proxy_ssl_certificate_key /vddos/ssl/trust/your-domain.com/vddos.pri;
+ proxy_ssl_trusted_certificate /vddos/ssl/trust/your-domain.com/vddos.ca;
+ proxy_ssl_verify on;
+ proxy_ssl_verify_depth 1;
+ proxy_ssl_session_reuse on;
+ proxy_ssl_protocols TLSv1 TLSv1.1 TLSv1.2;
+ proxy_ssl_ciphers   HIGH:!aNULL:!MD5;
+
+
+vddos reload; vddos-master synall; vddos-master reloadall
+
+Download Trusted Certificate and upload to your Backend:
+/vddos/ssl/trust
+
+Edit in your Nginx Backend:
+nano /etc/nginx/nginx.conf
+ssl_certificate /etc/nginx/your-domain.com/vddos-backend.crt;
+ssl_certificate_key /etc/nginx/your-domain.com/vddos.pri;
+ssl_client_certificate /etc/nginx/your-domain.com/vddos.ca;
+ssl_verify_client on;
+ssl_verify_depth 1;
+
+
+OR use Apache 2.4 Backend:
+
+SSLEngine on
+SSLCertificateFile      "/etc/nginx/your-domain.com/vddos-backend.crt"
+SSLCertificateKeyFile   "/etc/nginx/your-domain.com/vddos.pri"
+SSLVerifyClient         require
+SSLVerifyDepth          2
+SSLCACertificateFile    "/etc/nginx/your-domain.com/vddos.ca"

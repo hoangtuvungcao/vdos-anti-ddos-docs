@@ -1,0 +1,25 @@
+If you want to control the connections to vddos server, will they bypass the challenge?
+
+nano /vddos/conf.d/logs.conf
+
+# Log format
+    log_format  main    '$remote_addr - $remote_user [$time_local] "$request" '
+                        '"$status" $body_bytes_sent  "$http_referer" '
+                        '"$http_user_agent" "$http_x_forwarded_for" "$scheme://$host:$server_port$request_uri" "Receivedcookie=$testcookie_got" "Acceptcookie=$testcookie_ok" "Correctcookie=$testcookie_set"' ; 
+    log_format  bytes   '$body_bytes_sent';
+    access_log          /var/log/vddos/access.log  main;
+    access_log on;
+
+
+How to read:
+Receivedcookie: is a cookie from client sent to vddos
+Acceptcookie: is results vddos accept or not (1 is accept | 0 is not accept)
+Correctcookie: is a cookie that vddos is wanting (vddos will accept)
+
+1 valid connection would be: Receivedcookie = Correctcookie and Acceptcookie = 1
+
+For example:
+"Receivedcookie=-" "Acceptcookie=0" "Correctcookie=a77700b88ada8973c25ca9ebbdcc6fad"
+--> not valid
+"Receivedcookie=a712cf0dd4a03366f99c9d5a6ac42764" "Acceptcookie=1" "Correctcookie=a712cf0dd4a03366f99c9d5a6ac42764"
+--> valid

@@ -1,0 +1,4 @@
+# Free IP2Location Firewall List by Search Engine
+# Source: https://www.ip2location.com/free/robot-whitelist
+103.115.148.0/22
+121.195.187.0/24

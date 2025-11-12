@@ -1,0 +1,33 @@
+4. Cách sử dụng cấu hình đồng bộ MASTER/SLAVE cho vDDoS Slave Server
+
+
+Cách sử dụng MASTER auto syn sang SLAVE với "vddos-master"
+
+# Chỉnh sửa danh sách MÁY CHỦ NÔ LỆ:
+nano /vddos/master/slave-ip.conf
+# Name				IP Address			Username		Password		Port SSH
+vddos-1				1.1.1.12				root		123456			22
+vddos-2				1.1.1.13				root		123456			22
+
+Sau khi khởi động lại hoặc tải lại trên MASTER, bạn sẽ muốn các cấu hình đồng bộ hóa với SLAVE và yêu cầu SLAVE cũng được khởi động lại hoặc tải lại:
+vddos-master synall
+vddos-master restartall
+
+HOẶC lệnh dài:
+vddos reload; vddos-master synall; vddos-master reloadall
+
+OR:
+
+vddos restart; vddos-master synall; vddos-master restartall
+
+Sau khi đồng bộ hóa (tối đa 1 phút), các máy chủ SLAVE sẽ nhận lệnh khởi động lại hoặc tải lại từ MASTER và chúng sẽ thực hiện việc đó cho bạn.
+
+tail -f /vddos/master/log.txt
+
+
+
+
+
+
+
+

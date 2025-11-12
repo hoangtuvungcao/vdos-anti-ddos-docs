@@ -1,0 +1,111 @@
+
+Cài đặt vDDoS Layer4 Mapping:
+
+Truy cập Trang chủ (https://github.com/duy13/vDDoS-Layer4-Mapping) và tải phiên bản mới nhất:
+
+curl -L https://github.com/duy13/vDDoS-Layer4-Mapping/raw/master/vddos-layer4-mapping -o /usr/bin/vddos-layer4
+chmod 700 /usr/bin/vddos-layer4
+/usr/bin/vddos-layer4
+
+
+
+Sử dụng vDDoS Layer4 Mapping:
+
+
+    Chào mừng bạn đến với vDDoS, một Proxy đảo ngược bảo vệ DDoS HTTP(S). Cảm ơn bạn đã sử dụng!
+ 
+         Vui lòng chọn Chế độ chạy vDDoS Layer 4:
+ 
+          Chế độ đám mây:
+           1. Kích hoạt chế độ Captcha-All-Country (Khuyến nghị chế độ này cho các cuộc tấn công DDoS lớn)
+           2. Kích hoạt chế độ Monitor-vDDoS-logs-and-Captcha
+           3. Kích hoạt chế độ Monitor-vDDoS-logs-and-Block
+           4. Gỡ bỏ tất cả các rule tồn tại trên CloudFlare Firewall
+ 
+          Chế độ CSF:
+           5. Kích hoạt chế độ Monitor-vDDoS-logs-and-Block
+           6. Xóa tất cả các quy tắc tồn tại trên CSF
+ 
+          Kết thúc & Thoát:
+           7. Kết thúc tất cả quy trình (Diệt tất cả chế độ quy trình đang chạy)
+           8. Thoát
+ 
+Nhập câu trả lời của bạn [1, 2, 3... hoặc 8]:
+
+
+
+1> Nếu bạn sử dụng CloudFlare:
+Đăng ký tài khoản trên CloudFlare.com > Thêm trang web của bạn > Overview > View Zone ID
+Email > My Setting > API Key > Global API Key > View API Key
+
+vddos-layer4
+
+    Chào mừng bạn đến với vDDoS, một Proxy đảo ngược bảo vệ DDoS HTTP(S). Cảm ơn bạn đã sử dụng!
+ 
+         Vui lòng chọn Chế độ chạy vDDoS Layer 4:
+ 
+         Chế độ đám mây:
+           1. Kích hoạt chế độ Captcha-All-Country (Khuyến nghị chế độ này cho các cuộc tấn công DDoS lớn)
+           2. Kích hoạt chế độ Monitor-vDDoS-logs-and-Captcha
+           3. Kích hoạt chế độ Monitor-vDDoS-logs-and-Block
+           4. Gỡ bỏ tất cả các rule tồn tại trên CloudFlare Firewall
+ 
+          Chế độ CSF:
+           5. Kích hoạt chế độ Monitor-vDDoS-logs-and-Block
+           6. Xóa tất cả các quy tắc tồn tại trên CSF
+ 
+          Kết thúc & Thoát:
+           7. Kết thúc tất cả quy trình (Diệt tất cả chế độ quy trình đang chạy)
+           8. Thoát
+ 
+Nhập câu trả lời của bạn [1, 2, 3... hoặc 8]:
+(Chọn tùy chọn 1, 2, 3 hoặc 4)
+Nhập email CLoudFlare của bạn + API Key + Zone ID
+
+Giám sát trang tường lửa trên CLoudFlare.
+
+
+2> Nếu bạn sử dụng Iptables:
+
+Cài đặt CSF:
+
+Homepage: https://configserver.com/cp/csf.html
+cd /usr/src/
+wget 'https://download.configserver.com/csf.tgz'
+tar -xvf csf.tgz
+cd csf
+sh install.sh
+chkconfig --levels 235 csf on
+chkconfig --levels 235 lfd on
+
+
+
+cd /etc/csf/
+sed -i 's/TESTING = "1"/TESTING = "0"/g' /etc/csf/csf.conf
+csf -r && csf -q && service lfd restart
+
+vddos-layer4
+
+
+    Chào mừng bạn đến với vDDoS, một Proxy đảo ngược bảo vệ DDoS HTTP(S). Cảm ơn bạn đã sử dụng!
+ 
+         Vui lòng chọn Chế độ chạy vDDoS Layer 4:
+ 
+          Chế độ đám mây:
+           1. Kích hoạt chế độ Captcha-All-Country (Khuyến nghị chế độ này cho các cuộc tấn công DDoS lớn)
+           2. Kích hoạt chế độ Monitor-vDDoS-logs-and-Captcha
+           3. Kích hoạt chế độ Monitor-vDDoS-logs-and-Block
+           4. Gỡ bỏ tất cả các rule tồn tại trên CloudFlare Firewall
+ 
+          Chế độ CSF:
+           5. Kích hoạt chế độ Monitor-vDDoS-logs-and-Block
+           6. Xóa tất cả các quy tắc tồn tại trên CSF
+ 
+          Kết thúc & Thoát:
+           7. Kết thúc tất cả quy trình (Diệt tất cả chế độ quy trình đang chạy)
+           8. Thoát
+ 
+Nhập câu trả lời của bạn [1, 2, 3... hoặc 8]:
+(Chọn tùy chọn 5)
+
+Monitor /etc/csf/csf.deny file.

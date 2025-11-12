@@ -1,0 +1,21 @@
+https://groups.google.com/g/voduydotcom/c/EU3ALgktgRU?pli=1
+
+Thay đổi Cổng mặc định của Nginx:
+cp -r /www/server/panel/vhost/nginx /www/server/panel/vhost/nginx.bak
+
+Thay đổi cổng cho HTTP:
+s='80;' ; r='88;'
+sed -i "s#$s#$r#g" /www/server/panel/vhost/nginx/*.conf
+
+Thay đổi cổng cho HTTPS:
+s='443' ; r='999'
+sed -i "s#$s#$r#g" /www/server/panel/vhost/nginx/*.conf
+
+Lưu & Khởi động lại Nginx:
+khởi động lại dịch vụ nginx
+
+Kiểm tra lại cổng Nginx:
+[root@ vps-aaPanel ~]# netstat -lntup|grep nginx
+tcp 0 0 0.0.0.0:999             0.0.0.0:* LISTEN 24074/nginx: master
+tcp 0 0 0.0.0.0:88               0.0.0.0:* LISTEN 24074/nginx: master
+tcp 0 0 0.0.0.0:888             0.0.0.0:* LISTEN 24074/nginx: master

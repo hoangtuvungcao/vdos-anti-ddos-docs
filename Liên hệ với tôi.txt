@@ -1,0 +1,13 @@
+
+Nếu tất cả các "phòng thủ" không hoạt động, hãy thay đổi máy chủ tên thành:
+
+tess.ns.cloudflare.com
+alec.ns.cloudflare.com
+
+Và liên hệ ngay với tôi để được hỗ trợ
+Telegram: Deew17
+
+
+
+
+

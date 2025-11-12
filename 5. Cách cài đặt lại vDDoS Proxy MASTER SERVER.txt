@@ -1,0 +1,50 @@
+5. Cách cài đặt lại vDDoS Proxy MASTER SERVER
+
+
+Cách cài đặt lại vDDoS MASTER
+
+
+wget https://files.voduy.com/vDDoS-Proxy-Protection/latest.sh ; chmod 700 latest.sh ; bash latest.sh
+
+
+BƯỚC 1. Lưu cấu hình cũ và Xóa vDDoS:
+
+ 1. MASTER
+ 2. SLAVE
+ 3. REMOVE ALL
+ 0. Exit
+________________________________________________________
+Enter your choice [1, 2, 3 or 0]: 3
+
+Nó sẽ tạo một bản sao lưu thư mục: /root/vDDoS-BAK-xxxx
+
+
+BƯỚC 2. Cài đặt lại vDDoS phiên bản mới nhất:
+cd vddos-*
+./install.sh
+
+ 1. MASTER
+ 2. SLAVE
+ 3. REMOVE ALL
+
+ 0. Exit
+
+________________________________________________________
+Enter your choice [1, 2, 3 or 0]: 1
+
+BƯỚC 4.Khôi phục cấu hình:
+cd /root/vDDoS-BAK-*
+
+rm -f /vddos/conf.d/website.conf
+rm -rf /vddos/ssl
+mv ~/vddos/conf.d/website.conf /vddos/conf.d
+mv ~/vddos/ssl /vddos
+mv ~/letsencrypt/* /letsencrypt
+
+
+BƯỚC 5.Khởi động lại vDDoS:
+vddos restart
+
+
+
+

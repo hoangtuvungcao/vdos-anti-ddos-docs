@@ -1,0 +1,14 @@
+Whitelist for Client User-Agent:
+
+nano /vddos/conf.d/domain/your-domain.com/whitelist-useragent.conf
+OR:
+nano /vddos/conf.d/domain/your-domain.com/custom.location.conf
+
+#############################################################################################
+############## NON-Security for whitelist user-agent of your domain: 
+############## (NON-Security for User-agent: 'thisissecret' )
+if ($http_user_agent = "thisissecret") { testcookie off; }
+
+
+
+

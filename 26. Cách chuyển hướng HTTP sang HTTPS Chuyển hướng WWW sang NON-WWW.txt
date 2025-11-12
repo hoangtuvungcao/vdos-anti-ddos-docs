@@ -1,0 +1,34 @@
+
+
+
+nano /vddos/conf.d/domain/your-domain.com/redirect.conf
+
+đặt $schemedomain "${scheme}://${host}"; # Vui lòng không xóa dòng này!
+
+#############################################################################################
+############## Chuyển hướng NON-SSL sang SSL cho tên miền của bạn: 
+############## (http://your-domain.com to HTTPS://your-domain.com)
+if ($schemedomain = "http://your-domain.com") {
+    return 301 https://your-domain.com$request_uri;
+}
+
+#############################################################################################
+############## Chuyển hướng WWW sang NON-WWW cho tên miền của bạn: 
+############## (http://WWW.your-domain.com to http://your-domain.com)
+if ($schemedomain = "http://www.your-domain.com") {
+    return 301 http://your-domain.com$request_uri;
+}
+
+#############################################################################################
+############## Chuyển hướng DOMAIN sang OTHER-MIỀN cho tên miền của bạn: 
+############## (http://your-domain.COM to http://your-domain.ORG)
+if ($schemedomain = "http://www.your-domain.com") {
+    return 301 http://your-domain.org$request_uri;
+}
+
+
+
+
+Khởi động lại vDDoS sau khi cấu hình:
+
+vddos restart

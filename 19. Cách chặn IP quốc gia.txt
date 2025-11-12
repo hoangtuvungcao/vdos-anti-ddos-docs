@@ -1,0 +1,39 @@
+Để Chặn IP/Quốc gia, bạn cần chỉnh sửa tệp blacklist-countrycode.conf:
+
+1. Ví dụ Chặn Quốc gia Tokelau & Địa chỉ IP 10.9.8.7:
+
+nano /vddos/conf.d/blacklist-countrycode.conf
+ 
+geoip_country /usr/share/GeoIP/GeoIP.dat;
+map $geoip_country_code $allowed_country {
+    default yes;
+    VN yes;
+    TK no; # Remove this line if you are in the Tokelau
+     
+}
+deny 10.9.8.7;
+
+
+
+2. Ví dụ Chặn tất cả và cho phép quốc gia Tokelau:
+
+nano /vddos/conf.d/blacklist-countrycode.conf
+ 
+geoip_country /usr/share/GeoIP/GeoIP.dat;
+map $geoip_country_code $allowed_country {
+    default no;
+    TK yes;
+ 
+}
+
+
+3. Chỉ chặn 1 Website/Domain:
+nano /vddos/conf.d/domain/your-domain.com/blacklist-countrycode.conf
+
+default yes;
+TK no;
+
+
+nano /vddos/conf.d/domain/your-domain.com/block-ip.conf
+deny 10.9.8.7;
+

@@ -1,0 +1,60 @@
+vDDoS & bộ nhớ cache Varnish
+
+Mô hình:
+
+443 -> 82 -> 83 -> 8443
+HTTPS -> HTTP -> HTTP -> HTTPS
+
+
+1. vDDoS lắng nghe proxy HTTPS cổng 443 đến cổng HTTP 82
+2. Varnish nghe proxy cổng HTTP 82 thành cổng HTTP 83
+3. vDDoS lắng nghe HTTP port 83 proxy thành HTTPS port 8443
+4. Phần phụ trợ lắng nghe cổng HTTPS 8443
+
+
+
+######################### INSTALL VARNISH CACHE
+
+curl -L https://github.com/duy13/VDVARNISH/raw/master/vdvarnish.sh -o vdvarnish.sh
+bash vdvarnish.sh
+ 
+Which VARNISH Cache Server Port you want to listen [82]:
+Varnish Port Listen => 82
+Which memory RAM size you want to use for cache (Megabytes) [512]:
+Varnish Server Size Cache => 512
+Which HTTP Backend Server IP address you want to reverse proxy [127.0.0.1|13.9.19.90]:
+Varnish Backend IP address => 1.2.3.4
+Which HTTP Backend Server Port you want to reverse proxy [8080]:
+Varnish Backend Port => 83
+
+
+
+nano /etc/varnish/default.vcl
+nano /etc/varnish/varnish.params
+
+
+######################### INSTALL vDDoS
+
+nano /vddos/conf.d/website.conf
+
+# Website       Listen            Backend               Cache  Security  SSL-Prikey  SSL-CRTkey
+default http://0.0.0.0:80 http://1.2.3.4:8080 no high+ no no
+default https://0.0.0.0:443 https://1.2.3.4:8443 no high+ /vddos/ssl/your-domain.com.pri /vddos/ssl/your-domain.com.crt
+default https://0.0.0.0:443 https://1.2.3.4:8443 no high+ /vddos/ssl/your-domain.com.pri /vddos/ssl/your-domain.com.crt
+
+
+your-domain.com http://0.0.0.0:83 https://1.2.3.4:8443 no no no no
+your-domain.com http://0.0.0.0:81 http://1.2.3.4:82 no no no no
+your-domain.com https://0.0.0.0:443 http://1.2.3.4:81 no high+ /vddos/ssl/your-domain.com.pri /vddos/ssl/your-domain.com.crt
+
+
+vddos reload
+
+
+
+
+nano wp-config.php
+
+if (isset($_SERVER["HTTP_X_FORWARDED_PROTO"] ) && "https" == $_SERVER["HTTP_X_FORWARDED_PROTO"] ) {
+        $_SERVER["HTTPS"] = "on";
+}

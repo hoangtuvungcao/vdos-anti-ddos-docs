@@ -1,0 +1,31 @@
+7.
+
+# Cách sử dụng hcaptcha:
+
+Biên tập:
+nano /vddos/conf.d/cus/vddos.conf
+
+recaptcha_server: 10					#Adjust the number of captcha server workers (Option: 0 or >0)
+
+Change "recaptcha_server" to "hcaptcha_server"
+
+Lưu và khởi động lại vDDoS:
+
+vddos-switch allsite hcaptcha
+vddos restart; vddos-master synall; vddos-master reloadall
+
+
+##########         Cách sử dụng recaptcha v3 & v2:
+
+Xem KEY trong https://www.google.com/recaptcha/admin#list
+Edit:
+nano /vddos/conf.d/recaptcha.conf
+
+
+captcha is recaptcha v2
+captcha+ is recaptcha v3
+
+vddos-switch allsite captcha+
+vddos reload; vddos-master synall; vddos-master reloadall
+
+

@@ -1,0 +1,10 @@
+6. Cách xóa ?d=1 với 5s+ và high+ và Cách sử dụng "vddos-switch":
+
+Chúng tôi có thêm một số chế độ mới (đã xóa ?d=1):
+high+ < 5s+ < captcha+
+
+
+vddos-switch allsite 5s+
+vddos reload; vddos-master synall; vddos-master reloadall
+
+(Bạn sẽ muốn cấu hình đồng bộ với SLAVE và yêu cầu SLAVE khởi động lại hoặc tải lại)

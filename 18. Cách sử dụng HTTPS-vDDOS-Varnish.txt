@@ -1,0 +1,71 @@
+HTTPS cho vDDOS + Varnish Cache + Wordpress (https://github.com/duy13/VDVARNISH)
+
+0. Cấu hình vDDOS proxy listen HTTP port 83 proxy to HTTPS port (trong website.conf) (làm 1 lần!)
+
+nano /vddos/conf.d/website.conf
+default http://127.0.0.1:83 https://127.0.0.1:8443 no no no no
+
+
+0. Config Varnish proxy to port 83 (do it once!)
+sed -i "s#8080#83#g" /etc/varnish/default.vcl
+sed -i "s#4.9.1.19#127.0.0.1#g" /etc/varnish/default.vcl
+
+service varnish restart; netstat -lntup|grep varnishd
+
+
+
+0. Config Wordpress Real IP
+find /home -name your-domain.com
+
+cd /home/xxx/web/your-domain.com/public_html
+nano wp-config.php
+
+if ( isset( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+  $http_x_headers = explode( ',', $_SERVER['HTTP_X_FORWARDED_FOR'] );
+
+  $_SERVER['REMOTE_ADDR'] = $http_x_headers[0];
+}
+
+
+
+
+
+
+1. Config your Domain vDDOS proxy to HTTP port 82 (in website.conf)
+
+nano /vddos/conf.d/website.conf
+your-domain.com http://0.0.0.0:80    http://4.9.1.19:82    no   no    no           no
+your-domain.com https://0.0.0.0:443  http://4.9.1.19:82  no    no    /vddos/ssl/your-domain.com.pri /vddos/ssl/your-domain.com.crt
+
+
+2. Config vDDOS redirect port 80 -> 443
+
+nano /vddos/conf.d/domain/your-domain.com/redirect.conf
+if ($schemedomain = "http://your-domain.com") {
+    return 301 https://your-domain.com$request_uri;
+}
+
+
+3. vDDOS restart:
+
+vddos reload
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

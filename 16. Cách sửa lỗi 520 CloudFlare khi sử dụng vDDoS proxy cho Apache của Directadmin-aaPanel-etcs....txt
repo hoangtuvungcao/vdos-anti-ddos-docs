@@ -1,0 +1,41 @@
+Cách sửa lỗi 520 CloudFlare khi sử dụng proxy vDDoS cho Apache của Directadmin, aaPanel, v.v...
+
+Đôi khi chúng ta sẽ nhận được 520 trong CloudFlare khi sử dụng proxy vDDoS cho Apache, nguyên nhân thực sự của vấn đề này nằm ở Apache, Apache được cấu hình với https yêu cầu trạng thái nâng cấp http/2 trong respone http và khiến CloudFlare không hiểu, do đó CloudFlare đã trả về lỗi 520 thỉnh thoảng.
+
+Đây là cách khắc phục:
+
+Directadmin:
+Edit /etc/httpd/conf/extra/httpd-phpmodules.conf
+#Protocols h2 h2c http/1.1 
+To:
+Protocols http/1.1 h2 
+
+
+
+
+aaPanel:
+nano /www/server/apache/conf/httpd.conf
+<IfModule http2_module>
+ProtocolsHonorOrder On
+#Protocols h2 http/1.1
+Protocols http/1.1 h2
+</IfModule>
+
+Edit:
+#Protocols h2 http/1.1
+To:
+Protocols http/1.1 h2
+
+Khởi động lại Apache:
+service httpd restart
+
+
+
+
+
+
+
+
+
+
+

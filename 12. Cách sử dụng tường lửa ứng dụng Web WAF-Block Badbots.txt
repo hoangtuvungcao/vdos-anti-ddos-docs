@@ -1,0 +1,75 @@
+Tường lửa ứng dụng web: NAXSI (có nghĩa là Nginx Anti XSS & SQL Injection)
+
+Về mặt kỹ thuật, nó là một mô-đun, theo mặc định, đọc một tập hợp con nhỏ các quy tắc đơn giản (và có thể đọc được) chứa 99% các mẫu đã biết liên quan đến các lỗ hổng của trang web. Ví dụ <, | hoặc drop không được coi là một phần của URI.
+
+Kích hoạt WAF:
+
+Để bật chức năng WAF này, vui lòng chỉnh sửa tệp waf.conf:
+
+BƯỚC 1. Chỉnh sửa tệp waf.conf:
+
+
+nano /vddos/conf.d/waf.conf (mẫu cho tất cả các web khi bạn khởi động lại vddos)
+OR:
+nano /vddos/conf.d/domain/your-domain.com/waf.conf (WAF for only ONE Website/Domain)
+ 
+############################ WAF NAXSI
+
+#### Enable of Disable:
+SecRulesEnabled;
+DeniedUrl "/444.html";
+
+#### Ban after:
+CheckRule "$SQL >= 8" BLOCK;
+CheckRule "$RFI >= 8" BLOCK;
+CheckRule "$TRAVERSAL >= 4" BLOCK;
+CheckRule "$EVADE >= 4" BLOCK;
+CheckRule "$XSS >= 8" BLOCK;
+
+############################ Cấm khách hàng xấu:
+#if ($http_user_agent ~* "PHP|curl|Wget|HTTrack|Nmap|Verifying|PingBack|Pingdom|Joomla|Wordpress") { return 444; }
+#if ($http_user_agent = "") { return 444; }
+#if ($http_user_agent = " ") { return 444; }
+#if ($http_user_agent = "-") { return 444; }
+#if ($http_user_agent ~* "\b(proxy|hide|sock|free|check|trans|ping)\b") { return 444; }
+#if ($http_referer ~* "\b(hide|sock|free|check|trans|ping|speed|test)\b") { return 444; }
+
+
+
+BƯỚC 2. Khởi động lại vDDoS và kiểm tra yêu cầu như sau:
+
+http://your-domain.com ==> ACCEPT 200 Status!
+http://your-domain.com/?a=%3C ==> DROP 444 Status!
+
+Tài liệu:
+Nhận thêm Quy tắc Naxsi cho tệp /vddos/naxsi_core.rules từ https://github.com/nbs-system/naxsi-rules
+
+
+
+
+
+
+
+
+
+
+
+
+Block Badbots
+
+1. Block User-Agent Badbots & Spam Referer:
+nano /vddos/conf.d/waf.conf
+ 
+############################ Ban Bad Client:
+if ($http_user_agent ~* "PHP|curl|Wget|HTTrack|Nmap|Verifying|PingBack|Pingdom|Joomla|Wordpress") { return 444; }
+if ($http_user_agent = "") { return 444; }
+if ($http_user_agent = " ") { return 444; }
+if ($http_user_agent = "-") { return 444; }
+if ($http_user_agent ~* "\b(proxy|hide|sock|free|check|trans|ping)\b") { return 444; }
+if ($http_referer ~* "\b(hide|sock|free|check|trans|ping|speed|test)\b") { return 444; }
+
+
+2. Restart vDDoS and check request like this:
+[root@vDDoS ~]# curl -L http://your-domain.com
+ 
+curl: (52) Empty reply from server

@@ -1,0 +1,66 @@
+Cân bằng tải
+Cân bằng tải được sử dụng khi bạn có nhiều máy chủ Back-end và ít Máy chủ vDDoS hơn trên Front-end:
+(pic: https://lh4.googleusercontent.com/-1lojnzlKp40/WdcG-qgHPmI/AAAAAAAABrg/EET63UkWKyIfx2QAZuxKljhxDiRAW8p2ACLcBGAs/s1600/vDDoS-Proxy-Protection-Load-Balancing.png)
+
+
+1> Khai báo tên Back-end:
+
+Giả sử bạn có:
+
+1 máy chủ vDDoS tại địa chỉ IP: 16.11.16.20
+3 Máy chủ web tại các địa chỉ IP: 204.79.197.200, 107.154.75.41, 104.20.44.114
+Tất cả chúng đều chạy dưới một Tên miền: your-domain.com (cả http và https).
+
+Vậy ta sẽ khai báo back-end server như sau: (trong file load-balancing.conf)
+
+nano /vddos/conf.d/domain/your-domain.com/load-balancing.conf
+ 
+# Example create a backend name "backend1-nonssl" for "website.conf" from 3 server:
+ 
+    upstream backend1-nonssl {
+        least_conn;
+        ip_hash;
+        server 204.79.197.200:80 max_fails=3 fail_timeout=5s;
+        server 107.154.75.41:80 max_fails=3 fail_timeout=5s;
+        server 104.20.44.114:80 max_fails=3 fail_timeout=5s;
+    }
+ 
+# Example create a backend name "backend1-ssl" for "website.conf" from 3 server:
+    upstream backend1-ssl {
+        least_conn;
+        hash $remote_addr$http_user_agent;
+        server 204.79.197.200:443 max_fails=3 fail_timeout=5s;
+        server 107.154.75.41:443 max_fails=3 fail_timeout=5s;
+        server 104.20.44.114:443 max_fails=3 fail_timeout=5s;
+    }
+
+
+backend1-nonssl for the back-end group running the HTTP protocol
+backend1-ssl for the back-end group running the HTTPS protocol
+
+
+
+2> Sử dụng tên Back-end:
+
+Thay thế tên phụ trợ đó cho phụ trợ trong tệp website.conf:
+nano /vddos/conf.d/website.conf
+ 
+# Website       Listen            Backend               Cache  Security  SSL-Prikey  SSL-CRTkey
+your-domain.com http://0.0.0.0:80 http://backend1-nonssl no     no       no          no
+your-domain.com https://0.0.0.0:443  https://backend1-ssl  no    no    /vddos/ssl/your-domain.com.pri /vddos/ssl/your-domain.com.crt
+
+
+Restart vDDoS:
+vddos restart
+
+
+
+Kiểm tra cân bằng tải:
+
+Bạn có thể sử dụng công cụ truy vấn từ các địa chỉ IP khác nhau, các vị trí khác nhau… để kiểm tra hoạt động cân bằng tải.
+
+https://www.dotcom-tools.com/website-speed-test.aspx
+https://www.site24x7.com/find-website-location.html
+
+
+

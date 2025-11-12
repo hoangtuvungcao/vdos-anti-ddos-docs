@@ -1,0 +1,50 @@
+1. Cách cài đặt máy chủ vDDoS Proxy MASTER/SLAVE SERVER
+
+Yêu cầu hệ thống:
+
+REDHAT/CENTOS:
+yum -y install epel-release ; yum -y install wget zip unzip tar curl  && \
+yum -y install nano net-tools curl wget gc gcc gcc-c++ pcre-devel zlib-devel make wget openssl-devel libxml2-devel libxslt-devel gd-devel perl-ExtUtils-Embed GeoIP-devel gperftools gperftools-devel perl-ExtUtils-Embed  && \
+yum -y install screen htop iotop iptraf nano net-tools gcc automake libffi-devel zlib zlib-devel gcc gcc-c++ autoconf apr-util-devel gc gcc gcc-c++ pcre-devel zlib-devel make wget openssl openssl-devel libxml2-devel libxslt-devel gd-devel perl-ExtUtils-Embed GeoIP-devel gperftools gperftools-devel  perl-ExtUtils-Embed && \
+yum -y install gnutls-utils sshpass rsync && \
+yum -y install tar curl wget gc gcc gcc-c++ pcre-devel zlib-devel make wget openssl-devel libxml2-devel libxslt-devel gd-devel perl-ExtUtils-Embed GeoIP-devel gperftools gperftools-devel perl-ExtUtils-Embed gcc automake autoconf apr-util-devel gc gcc gcc-c++ pcre-devel zlib-devel make wget openssl openssl-devel libxml2-devel libxslt-devel gd-devel perl-ExtUtils-Embed GeoIP-devel gperftools gperftools-devel perl-ExtUtils-Embed perl perl-devel perl-ExtUtils-Embed libxslt libxslt-devel libxml2 libxml2-devel gd gd-devel GeoIP GeoIP-devel gperftools-devel wget yum-utils make gcc openssl-devel bzip2-devel libffi-devel zlib-devel screen htop iotop iptraf nano net-tools gcc automake libffi-devel zlib zlib-devel gcc gcc-c++ autoconf apr-util-devel gc gcc gcc-c++ pcre-devel zlib-devel make wget openssl openssl-devel libxml2-devel libxslt-devel gd-devel perl-ExtUtils-Embed GeoIP-devel gperftools gperftools-devel perl-ExtUtils-Embed
+
+CentOS 7:
+yum -y install libatomic_ops-devel
+
+DEBIAN/UBUNTU:
+apt update; apt -y install wget zip unzip tar curl ca-certificates && \
+apt install -y perl libperl-dev libgd3 libgd-dev libgeoip1 libgeoip-dev geoip-bin libxml2 libxml2-dev libxslt1.1 libxslt1-dev  && \
+apt-get -y install build-essential libpcre3 libpcre3-dev zlib1g zlib1g-dev libssl-dev libgd-dev libxml2 libxml2-dev uuid-dev  && \
+apt -y install curl wget build-essential checkinstall   && \
+apt -y install net-tools sshpass rsync  && \
+apt -y install libncursesw5-dev libssl-dev libsqlite3-dev tk-dev libgdbm-dev libc6-dev libbz2-dev libffi-dev zlib1g-dev
+sudo apt -y install libreadline-dev
+
+Install vDDoS:
+wget https://files.voduy.com/vDDoS-Proxy-Protection/latest.sh ; chmod 700 latest.sh ; bash latest.sh
+
+OR:
+latest_version=2.3.3
+wget https://files.voduy.com/vDDoS-Proxy-Protection/vddos-$latest_version.tar.gz
+tar xvf vddos-$latest_version.tar.gz
+chmod 700 *.sh
+./install.sh
+
+
+ 1. MASTER
+ 2. SLAVE
+ 3. REMOVE ALL
+ 0. Exit
+________________________________________________________
+Enter your choice [1, 2, 3 or 0]: 1
+
+
+OR:
+./install.sh master #(master/slave)
+
+Chạy vDDoS Proxy Protection:
+vddos restart
+
+# Dừng tường lửa để kiểm tra:
+systemctl stop firewalld

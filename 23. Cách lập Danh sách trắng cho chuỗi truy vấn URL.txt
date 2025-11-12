@@ -1,0 +1,13 @@
+############################ Danh sách trắng cho chuỗi truy vấn URL:
+
+
+
+nano /vddos/conf.d/waf.conf (teamplate for All websites)
+OR:
+nano /vddos/conf.d/domain/your-domain.com/custom.location.conf
+ 
+#############################################################################################
+############## NON-Security for whitelist URL query string of your domain: 
+############## (NON-Security for URL query string: 'your-domain.com/?id=start&do=index' )
+if ($args ~ "id=start&do=index") { testcookie off; }
+

@@ -1,0 +1,13 @@
+http://demo-5s-upgrade.vddos.voduy.com
+http://demo-high-upgrade.vddos.voduy.com
+http://demo-5s.vddos.voduy.com
+http://demo-high.vddos.voduy.com
+http://demo-click.vddos.voduy.com
+http://demo-200.vddos.voduy.com
+http://demo-307.vddos.voduy.com
+http://demo-recaptcha-v3.vddos.voduy.com
+http://demo-recaptcha-v2.vddos.voduy.com
+
+
+Đặt giá trị hợp lệ cho Bảo vệ cấp độ bảo mật. Ghi chú: no < 307 < 200 < click < 5s < high < 5s+ < high+ < captcha < captcha+
+

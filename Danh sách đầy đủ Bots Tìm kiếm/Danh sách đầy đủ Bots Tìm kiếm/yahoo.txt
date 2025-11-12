@@ -1,0 +1,6 @@
+# Free IP2Location Firewall List by Search Engine
+# Source: https://www.ip2location.com/free/robot-whitelist
+74.6.168.132/30
+72.30.14.82/31
+72.30.14.2/31
+216.252.126.67/32

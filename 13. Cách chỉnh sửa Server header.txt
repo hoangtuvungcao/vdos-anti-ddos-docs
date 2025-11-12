@@ -1,0 +1,45 @@
+# Đây là hướng dẫn cài đặt vDDoS không tự động, bạn có thể thay đổi bằng file cài đặt vddos
+# Ví dụ chỉnh sửa Tiêu đề máy chủ: "nginx-V-ddos"
+
+(gỡ cài đặt vddos phiên bản hiện tại nếu bạn đã cài đặt nó)
+
+BƯỚC 1. Tìm tên phiên bản mới nhất:
+cd /root
+
+latest_version=`curl -L https://raw.githubusercontent.com/duy13/vDDoS-Protection/master/CHANGELOG.txt|grep '*vDDoS-' |awk 'NR==1' |tr -d '*vDDoS-'|tr -d ':'`
+echo $latest_version
+
+BƯỚC 2. Nhận nguồn vDDoS:
+
+
+curl -L https://raw.githubusercontent.com/duy13/vDDoS-Protection/master/vddos-$latest_version.tar.gz -o vddos-$latest_version.tar.gz
+
+BƯỚC 3. Thay đổi những gì bạn muốn với nguồn của vddos*.tar.gz:
+Edit/Custom vddos-$latest_version.tar.gz:
+
+tar xvf vddos-$latest_version.tar.gz
+cd vddos-$latest_version/vddos
+
+Edit/Custom "vddos-$latest_version.tar.gz" (Example edit Server header: "nginx-V-ddos" in src/http/ngx_http_header_filter_module.c)
+
+
+STEP 4. Install:
+cd vddos-$latest_version
+./install.sh
+
+STEP 5. Check:
+[root@localhost ~]# curl -I 127.0.0.1:80
+
+HTTP/1.1 400 Bad Request
+Server: nginx-V-ddos
+Date: Sat, 19 Mar 2022 07:53:17 GMT
+Connection: keep-alive
+Keep-Alive: timeout=15
+X-MSEdge-Ref: 07Ys1YgAAAAC8b1v8ckN9SaFEg9r5C/EvU0lOMzBFREdFMDcxOQBFZGd
+
+
+
+
+Done!
+
+

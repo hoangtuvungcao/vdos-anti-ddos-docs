@@ -1,0 +1,20 @@
+Làm cách nào để sử dụng Reuseport để giảm mức sử dụng cpu?
+
+1. Cấu hình Reuseport. Ví dụ: ví dụ bạn sử dụng cổng 80 và 443
+
+echo '
+    # Reuseport
+    server {
+    listen      80 default_server reuseport;
+    listen      443 default_server ssl http2 reuseport;
+    server_name _;
+    ssl_certificate     /vddos/ssl/your-domain.com.crt;
+    ssl_certificate_key  /vddos/ssl/your-domain.com.pri;
+    }
+' >> /vddos/conf.d/cus/http.conf
+
+2. Restart vDDoS:
+vddos restart
+
+
+thêm tài liệu: https://www.nginx.com/blog/socket-sharding-nginx-release-1-9-1/

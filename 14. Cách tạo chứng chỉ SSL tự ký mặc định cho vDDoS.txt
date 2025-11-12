@@ -1,0 +1,4 @@
+################## Create Default SSL Self-signed certificate for vDDoS
+mkdir -p /vddos/ssl
+openssl req -x509 -nodes -days 3650 -newkey rsa:2048 -keyout /vddos/ssl/your-domain.com.pri -out /vddos/ssl/your-domain.com.crt -subj "/C=US/ST=your-domain.com/L=your-domain.com/O=your-domain.com/OU=vddos.voduy.com/CN=your-domain.com"  >/dev/null 2>&1
+chmod -R 750 /vddos/ssl

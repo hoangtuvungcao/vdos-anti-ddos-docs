@@ -1,0 +1,42 @@
+3. Cách Kích Hoạt Chế Độ Bảo Mật Cho Website Trong vDDoS Proxy
+
+Đặt giá trị hợp lệ cho Bảo vệ cấp độ bảo mật. Ghi chú: no < 307 < 200 < click < 5s < high < 5s+ < high+ < captcha < captcha+ < hcaptcha
+
+
+A> Chỉnh sửa thủ công "website.conf"
+nano /vddos/conf.d/website.conf
+
+# Website       Listen               Backend                  Cache Security SSL-Prikey   SSL-CRTkey
+default         http://0.0.0.0:80    http://127.0.0.1:8080    no    200      no           no
+default         https://0.0.0.0:443  https://127.0.0.1:8443   no    200      /vddos/ssl/your-domain.com.pri /vddos/ssl/your-domain.com.crt
+
+Thay đổi "Security" -> no < 307 < 200 < click < 5s < high < 5s+ < high+ < captcha < captcha+ < hcaptcha
+
+
+B> Sử dụng lệnh "vddos-switch"
+# Ví dụ Lệnh:
+ vddos-switch allsite no
+ vddos-switch your-domain.com no
+ ...
+ vddos-switch your-domain.com high
+
+
+# Xóa tất cả chế độ bảo mật cho tất cả miền (trong website.conf) nếu chúng không tải chậm/tải cao:
+ vddos-switch allsite no
+# OR:
+ vddos-switch allsite [no/307/200...]
+
+
+C> Sử dụng lệnh "vddos-autoswitch"
+# Ví dụ:
+# Tự động kiểm tra/chuyển chế độ bảo mật cho miền (tại website.conf) nếu miền đó tải chậm/tải cao:
+ vddos-autoswitch checkdomain your-domain.com 5s
+
+# Tự động kiểm tra/chuyển chế độ bảo mật cho từng tên miền trong danh sách website.conf nếu load chậm/tải cao:
+ vddos-autoswitch checkalldomain 5s
+
+# Tự động kiểm tra/chuyển đổi cho từng tên miền trong danh sách tên miền nếu nó tải chậm/tải cao:
+ vddos-autoswitch checklist /etc/listdomains.txt 5s
+
+
+
